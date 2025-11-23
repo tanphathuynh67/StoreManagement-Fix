@@ -1,0 +1,34 @@
+﻿@model StoreManagement.Models.Order
+@{
+    ViewData["Title"] = "Thanh toán đơn hàng";
+}
+
+<h2>@ViewData["Title"] - Đơn #@Model.OrderId</h2>
+
+<p><strong>Khách hàng:</strong> @Model.Customer?.Name ?? "Khách lẻ"</p>
+<p><strong>Tổng tiền:</strong> @Model.TotalAmount?.ToString("N0") đ</p>
+
+<form asp-action="PayConfirmed" method="post">
+    <input type="hidden" name="orderId" value="@Model.OrderId" />
+
+    <div class="form-row">
+        <label>Số tiền thanh toán</label><br />
+        <input type="number" step="0.01" name="amount" value="@Model.TotalAmount" />
+    </div>
+
+    <div class="form-row">
+        <label>Phương thức thanh toán</label><br />
+        <select name="paymentMethod">
+            <option value="Tiền mặt">Tiền mặt</option>
+            <option value="Chuyển khoản">Chuyển khoản</option>
+            <option value="Thẻ">Thẻ ngân hàng</option>
+        </select>
+    </div>
+
+    <div class="form-row">
+        <button type="submit">Xác nhận thanh toán</button>
+        <a href="@Url.Action("Details", "Orders", new { id = Model.OrderId })">Hủy</a>
+    </div>
+
+    @Html.AntiForgeryToken()
+</form>

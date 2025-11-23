@@ -1,0 +1,104 @@
+@model StoreManagement.Models.Customer
+@{
+    ViewData["Title"] = "Chi tiết khách hàng";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm mb-3">
+        <div class="card-header text-center py-3 px-4">
+            <h2 class="mb-0">@ViewData["Title"]#@Model.CustomerId</h2>
+        </div>
+        <div class="card-body">
+            <dl class="row mb-4">
+                <div class="mb-3 row">
+                    <label class="col-sm-3 col-form-label fw-semibold">Mã khách hàng</label>
+                    <div class="col-sm-9">
+                        <span>@Model.CustomerId</span>
+                    </div>
+                </div>
+
+
+
+
+                <div class="mb-3 row">
+                    <label class="col-sm-3 col-form-label fw-semibold">Số điện thoại</label>
+                    <div class="col-sm-9">
+                        <span>@Model.Phone</span>
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label class="col-sm-3 col-form-label fw-semibold">Email</label>
+                    <div class="col-sm-9">
+                        <span>@Model.Email</span>
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label class="col-sm-3 col-form-label fw-semibold">Địa chỉ</label>
+                    <div class="col-sm-9">
+                        <span>@Model.Address</span>
+                    </div>
+                </div>
+
+
+
+                <div class="mb-3 row">
+                    <label class="col-sm-3 col-form-label fw-semibold">Ngày tạo</label>
+                    <div class="col-sm-9">
+
+
+                        <span>@(Model.CreatedAt?.ToString("dd/MM/yyyy HH:mm:ss") ?? "")</span>
+
+                    </div>
+                </div>
+            </dl>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                <a asp-action="Edit" asp-route-id="@Model.CustomerId" class="btn btn-primary">Cập nhật
+                </a>
+            </div>
+        </div>
+    </div>
+    <h4 class="text-center px-4 py-3">Đơn hàng</h4>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Ngày đặt</th>
+                    <th>Trạng thái</th>
+                    <th>Tổng tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Orders != null && Model.Orders.Any())
+                {
+                    foreach (var order in Model.Orders.OrderByDescending(o => o.OrderDate))
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Orders" asp-action="Details" asp-route-id="@order.OrderId"
+                                    style="text-decoration:none">
+                                    #@order.OrderId
+                                </a>
+                            </td>
+                            <td>@order.OrderDate?.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@order.Status</td>
+                            <td>@order.TotalAmount?.ToString("N0") ₫</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="text-center">Khách hàng chưa có đơn hàng nào.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

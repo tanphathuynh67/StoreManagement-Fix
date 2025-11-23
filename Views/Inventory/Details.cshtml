@@ -1,0 +1,63 @@
+﻿@model StoreManagement.Models.Inventory
+@{
+    ViewData["Title"] = "Chi tiết tồn kho";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header text-center py-3 px-4">
+            <h4 class="mb-0">@ViewData["Title"]#@Model.InventoryId</h4>
+        </div>
+        <div class="card-body">
+            <dl class="row mb-4">
+                <div class="mb-3 row">
+                    <label class="col-sm-3 col-form-label fw-semibold">Mã tồn kho</label>
+                    <div class="col-sm-9">
+                       <span>@Model.InventoryId</span>
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label class="col-sm-3 col-form-label fw-semibold">Sản phẩm</label>
+                    <div class="col-sm-9">
+                        @if (Model.Product != null)
+                        {
+                            <a class="text-decoration-none" asp-controller="Products" asp-action="Details"
+                                asp-route-id="@Model.Product.ProductId">
+                                @Model.Product.ProductName
+                            </a>
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </div>
+                </div>
+
+
+                <div class="mb-3 row">
+                    <label class="col-sm-3 col-form-label fw-semibold">Số lượng</label>
+                    <div class="col-sm-9">
+                       <span>@Model.Quantity</span>
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label class="col-sm-3 col-form-label fw-semibold">Lần cập nhật cuối</label>
+                    <div class="col-sm-9">
+                        @(Model.UpdatedAt != null
+                                                ? Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm:ss")
+                                                : "-")
+                    </div>
+                </div>
+            </dl>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                <a asp-action="Edit" asp-route-id="@Model.InventoryId" class="btn btn-primary">Cập nhật<table></table>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

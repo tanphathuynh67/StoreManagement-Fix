@@ -1,0 +1,21 @@
+﻿@model StoreManagement.Models.Payment
+@{
+    ViewData["Title"] = "Xóa thanh toán";
+}
+
+<h2>Xóa thanh toán</h2>
+
+<div>
+    <p>Bạn có chắc chắn muốn xóa giao dịch thanh toán này?</p>
+    <p><strong>ID:</strong> @Model.PaymentId</p>
+    <p><strong>Đơn hàng:</strong> #@Model.OrderId</p>
+    <p><strong>Số tiền:</strong> @Model.Amount.ToString("N0") đ</p>
+    <p><strong>Phương thức:</strong> @Model.PaymentMethod</p>
+</div>
+
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" asp-for="PaymentId" />
+    <button type="submit">Xóa</button>
+    <a href="@Url.Action("Index")">Hủy</a>
+    @Html.AntiForgeryToken()
+</form>

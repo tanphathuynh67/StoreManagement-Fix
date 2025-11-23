@@ -1,0 +1,12 @@
+@model IEnumerable<StoreManagement.Models.Product>
+
+<div class="item-row" style="margin-bottom:8px;">
+    <select name="productId">
+        @foreach (var p in Model)
+        {
+            <option value="@p.ProductId">@p.ProductName (@p.Price.ToString("N0")ð)</option>
+        }
+    </select>
+    <input type="number" name="quantity" value="1" min="1" />
+    <button type="button" onclick="removeRow(this)">Xóa</button>
+</div>

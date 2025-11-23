@@ -1,0 +1,306 @@
+﻿@using System
+@{
+    ViewData["Title"] = "Dashboard";
+
+    // Chart / KPI data prepared in HomeController
+    var labelsJson = ViewBag.MonthLabels ?? "[]";
+    var dataJson = ViewBag.MonthData ?? "[]";
+    var payLabelsJson = ViewBag.PayLabels ?? "[]";
+    var payDataJson = ViewBag.PayData ?? "[]";
+    var topNamesJson = ViewBag.TopNames ?? "[]";
+    var topQtysJson = ViewBag.TopQtys ?? "[]";
+
+    var todayRevenue = (decimal)(ViewBag.TodayRevenue ?? 0m);
+    var todayOrders = (int)(ViewBag.TodayOrders ?? 0);
+    var lowStock = (int)(ViewBag.LowStockCount ?? 0);
+    var activePromo = (int)(ViewBag.ActivePromotions ?? 0);
+    var recentOrders = ViewBag.RecentOrders as IEnumerable<dynamic> ?? new List<dynamic>();
+}
+
+<div class="dashboard container-fluid">
+    <div class="row align-items-center mb-3">
+        <div class="col">
+            <h1 class="page-title">Bảng điều khiển</h1>
+            <p class="text-muted">Tổng quan hoạt động cửa hàng</p>
+        </div>
+        <div class="col-auto">
+            <div class="d-flex gap-2">
+                <a class="btn btn-primary" asp-controller="Products" asp-action="Create">+ Thêm sản phẩm</a>
+                <a class="btn btn-success" asp-controller="Orders" asp-action="Create">Tạo đơn</a>
+                <a class="btn btn-outline-secondary" asp-controller="Reports" asp-action="Revenue">Báo cáo</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-md-3">
+            <div class="card stat-card">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted">Doanh thu hôm nay</div>
+                        <div class="h4 mb-0">@String.Format("{0:N0}", todayRevenue) ₫</div>
+                        <div class="small text-muted">Cập nhật: hôm nay</div>
+                    </div>
+                    <div class="stat-icon bg-gradient-primary text-white">₫</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+            <div class="card stat-card">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted">Đơn hàng hôm nay</div>
+                        <div class="h4 mb-0">@todayOrders</div>
+                        <div class="small text-muted">Đơn mới</div>
+                    </div>
+                    <div class="stat-icon bg-gradient-success text-white">🧾</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+            <div class="card stat-card">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted">Sản phẩm sắp hết</div>
+                        <div class="h4 mb-0">@lowStock</div>
+                        <div class="small text-muted">Kho ≤ 5</div>
+                    </div>
+                    <div class="stat-icon bg-gradient-warning text-white">📦</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+            <div class="card stat-card">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted">Khuyến mãi</div>
+                        <div class="h4 mb-0">@activePromo</div>
+                        <div class="small text-muted">Đang hoạt động</div>
+                    </div>
+                    <div class="stat-icon bg-gradient-info text-white">🏷️</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Doanh thu 6 tháng gần nhất</div>
+                <div class="card-body">
+                    <canvas id="revenueChart" height="160"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="card">
+                <div class="card-header">Phân bố phương thức thanh toán</div>
+                <div class="card-body">
+                    <canvas id="payChart" height="160"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="card">
+                <div class="card-header">Top 5 sản phẩm bán chạy</div>
+                <div class="card-body">
+                    <canvas id="topChart" height="160"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Function Grid -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <h5>Chức năng chính</h5>
+        </div>
+
+        <div class="col-sm-6 col-md-3 mb-3">
+            <a asp-controller="Products" asp-action="Index" class="card h-100 text-decoration-none text-dark">
+                <div class="card-body text-center">
+                    <div class="fs-1">📦</div>
+                    <div class="mt-2 fw-bold">Sản phẩm</div>
+                    <div class="small text-muted">Thêm / Sửa / Xóa / Tìm kiếm</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-md-3 mb-3">
+            <a asp-controller="Orders" asp-action="Index" class="card h-100 text-decoration-none text-dark">
+                <div class="card-body text-center">
+                    <div class="fs-1">🧾</div>
+                    <div class="mt-2 fw-bold">Đơn hàng</div>
+                    <div class="small text-muted">POS / Tạo đơn / Lịch sử</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-md-3 mb-3">
+            <a asp-controller="Customers" asp-action="Index" class="card h-100 text-decoration-none text-dark">
+                <div class="card-body text-center">
+                    <div class="fs-1">👥</div>
+                    <div class="mt-2 fw-bold">Khách hàng</div>
+                    <div class="small text-muted">Quản lý thông tin</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-md-3 mb-3">
+            <a asp-controller="Inventory" asp-action="Index" class="card h-100 text-decoration-none text-dark">
+                <div class="card-body text-center">
+                    <div class="fs-1">📈</div>
+                    <div class="mt-2 fw-bold">Tồn kho</div>
+                    <div class="small text-muted">Nhập / Xuất / Điều chỉnh</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-md-3 mb-3">
+            <a asp-controller="Promotions" asp-action="Index" class="card h-100 text-decoration-none text-dark">
+                <div class="card-body text-center">
+                    <div class="fs-1">🏷️</div>
+                    <div class="mt-2 fw-bold">Khuyến mãi</div>
+                    <div class="small text-muted">Tạo mã / Lọc / Hết hạn</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-md-3 mb-3">
+            <a asp-controller="Suppliers" asp-action="Index" class="card h-100 text-decoration-none text-dark">
+                <div class="card-body text-center">
+                    <div class="fs-1">🏢</div>
+                    <div class="mt-2 fw-bold">Nhà cung cấp</div>
+                    <div class="small text-muted">Thông tin NCC</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-md-3 mb-3">
+            <a asp-controller="Payments" asp-action="Index" class="card h-100 text-decoration-none text-dark">
+                <div class="card-body text-center">
+                    <div class="fs-1">💳</div>
+                    <div class="mt-2 fw-bold">Thanh toán</div>
+                    <div class="small text-muted">Xem giao dịch</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-sm-6 col-md-3 mb-3">
+            <a asp-controller="Categories" asp-action="Index" class="card h-100 text-decoration-none text-dark">
+                <div class="card-body text-center">
+                    <div class="fs-1">🗂️</div>
+                    <div class="mt-2 fw-bold">Danh mục</div>
+                    <div class="small text-muted">Quản lý loại sản phẩm</div>
+                </div>
+            </a>
+        </div>
+
+        @* Users card - only visible for admin *@
+        @if (User?.IsInRole("admin") ?? false)
+        {
+        <div class="col-sm-6 col-md-3 mb-3">
+            <a asp-controller="Users" asp-action="Index" class="card h-100 text-decoration-none text-dark">
+                <div class="card-body text-center">
+                    <div class="fs-1">🔒</div>
+                    <div class="mt-2 fw-bold">Người dùng</div>
+                    <div class="small text-muted">Quản lý tài khoản</div>
+                </div>
+            </a>
+        </div>
+        }
+    </div>
+
+    <!-- Recent orders table -->
+    <div class="row g-3 mt-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">Đơn hàng gần đây</div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Mã</th><th>Khách</th><th>Ngày</th><th class="text-end">Tổng</th></tr></thead>
+                        <tbody>
+                            @foreach (var o in recentOrders)
+                        {
+                            <tr>
+                                <td>@o.OrderId</td>
+                                <td>@o.CustomerName</td>
+                                <td>@(o.OrderDate != null ? ((DateTime)o.OrderDate).ToString("dd/MM HH:mm") : "-")</td>
+                                <td class="text-end">@String.Format("{0:N0}", (decimal)o.TotalAmount) ₫</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer text-end">
+                    <a asp-controller="Orders" asp-action="Index">Xem tất cả</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card small-card">
+                <div class="card-header">Gợi ý nhanh</div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>Kiểm kho sản phẩm có <strong>tồn ≤ 5</strong>.</li>
+                        <li>Kiểm tra <strong>mã khuyến mãi</strong> sắp hết hạn.</li>
+                        <li>Thêm sản phẩm mới hoặc chạy chương trình khuyến mãi.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const labels = @Html.Raw(labelsJson);
+        const data = @Html.Raw(dataJson);
+
+        const payLabels = @Html.Raw(payLabelsJson);
+        const payData = @Html.Raw(payDataJson);
+
+        const topNames = @Html.Raw(topNamesJson);
+        const topQtys = @Html.Raw(topQtysJson);
+
+        // Revenue line chart
+        new Chart(document.getElementById('revenueChart').getContext('2d'), {
+            type: 'line',
+            data: { labels: labels, datasets: [{ label: 'Doanh thu', data: data, fill: true, tension: 0.3, borderWidth: 2 }] },
+            options: {
+                plugins: { legend: { display: false } },
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        ticks: {
+                            callback: function (v) { return new Intl.NumberFormat('vi-VN').format(v); }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Payment pie
+        new Chart(document.getElementById('payChart').getContext('2d'), {
+            type: 'pie',
+            data: { labels: payLabels, datasets: [{ data: payData }] },
+            options: { plugins: { legend: { position: 'bottom' } }, maintainAspectRatio: false }
+        });
+
+        // Top products horizontal bar
+        new Chart(document.getElementById('topChart').getContext('2d'), {
+            type: 'bar',
+            data: { labels: topNames, datasets: [{ label: 'Số lượng', data: topQtys, borderWidth: 1 }] },
+            options: { indexAxis: 'y', plugins: { legend: { display: false } }, maintainAspectRatio: false }
+        });
+    </script>
+}

@@ -1,0 +1,43 @@
+﻿@model StoreManagement.Models.Supplier
+@{
+    ViewData["Title"] = "Sửa nhà cung cấp";
+}
+
+<h2>Sửa nhà cung cấp</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="SupplierId" />
+
+    <div class="form-row">
+        <label asp-for="Name">Tên</label><br />
+        <input asp-for="Name" />
+        <span asp-validation-for="Name" class="text-error"></span>
+    </div>
+
+    <div class="form-row">
+        <label asp-for="Phone">Số điện thoại</label><br />
+        <input asp-for="Phone" />
+    </div>
+
+    <div class="form-row">
+        <label asp-for="Email">Email</label><br />
+        <input asp-for="Email" />
+        <span asp-validation-for="Email" class="text-error"></span>
+    </div>
+
+    <div class="form-row">
+        <label asp-for="Address">Địa chỉ</label><br />
+        <textarea asp-for="Address" rows="3"></textarea>
+    </div>
+
+    <div class="form-row">
+        <button type="submit">Lưu</button>
+        <a href="@Url.Action("Index","Suppliers")">Hủy</a>
+    </div>
+
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

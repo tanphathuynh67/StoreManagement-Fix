@@ -1,0 +1,114 @@
+﻿@model StoreManagement.Models.Promotion
+@{
+    ViewData["Title"] = "Tạo khuyến mãi";
+}
+
+<div class="container-fluid mt-4" style="user-select: none;">
+    <h1 class="mt-4">Tạo mã khuyến mãi</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="/Promotions">Khuyến mãi</a></li>
+        <li class="breadcrumb-item active">Tạo mã khuyến mãi</li>
+    </ol>
+    <div class="card shadow-sm border-0">
+        <div class="card-header">
+            Thông tin khuyến mãi
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post" autocomplete="off" class="needs-validation" novalidate>
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="PromoCode" class="form-label fw-semibold">Mã khuyến mãi</label>
+                        <input asp-for="PromoCode" class="form-control" placeholder="VD: SALE50" />
+                        <span asp-validation-for="PromoCode" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Description" class="form-label fw-semibold">Mô tả</label>
+                        <input asp-for="Description" class="form-control" placeholder="Mô tả ngắn gọn..." />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DiscountType" class="form-label fw-semibold">Loại giảm giá</label>
+                        <select asp-for="DiscountType" class="form-select" id="discountType">
+                            <option value="percent">Phần trăm (%)</option>
+                            <option value="fixed">Số tiền</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DiscountValue" class="form-label fw-semibold">Giá trị giảm</label>
+                        <input asp-for="DiscountValue" id="discountValue" class="form-control" type="number"
+                            placeholder="VD: 10 (%)" />
+                        <span asp-validation-for="DiscountValue" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="MinOrderAmount" class="form-label fw-semibold">Giá trị tối thiểu đơn
+                            hàng</label>
+                        <input asp-for="MinOrderAmount" class="form-control" type="number" min="0" step="1000"
+                            placeholder="VD: 100000" />
+                        <span asp-validation-for=" MinOrderAmount" class="text-danger small"></span>
+                    </div>
+
+                    <div class=" col-md-3">
+                        <label asp-for="StartDate" class="form-label fw-semibold">Ngày bắt đầu</label>
+                        <input asp-for="StartDate" type="date" class="form-control" />
+                        <span asp-validation-for="StartDate" class="text-danger small"></span>
+
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="EndDate" class="form-label fw-semibold">Ngày kết thúc</label>
+                        <input asp-for="EndDate" type="date" class="form-control" />
+                        <span asp-validation-for="EndDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="UsageLimit" class="form-label fw-semibold">Số lần sử dụng (0 = không giới
+                            hạn)</label>
+                        <input asp-for="UsageLimit" type="number" class="form-control" min="0" value="0" />
+                        <span asp-validation-for="UsageLimit" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Status" class="form-label fw-semibold">Trạng thái</label>
+                        <select asp-for="Status" class="form-select">
+                            <option value="active">Đang hoạt động</option>
+                            <option value="inactive">Ngưng hoạt động</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <a href="@Url.Action("Index", "Promotions")" class="btn btn-outline-secondary px-4">Hủy</a>
+                    <button type="submit" class="btn btn-primary px-4">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.getElementById("discountType").addEventListener("change", function () {
+            const valueInput = document.getElementById("discountValue");
+            valueInput.value = "";
+            valueInput.focus();
+
+            if (this.value === "percent") {
+                valueInput.min = "0";
+                valueInput.step = "1";
+                valueInput.placeholder = "VD: 10 (%)";
+            } else {
+                valueInput.min = "0";
+                valueInput.step = "1000";
+                valueInput.placeholder = "VD: 10000";
+            }
+        });
+    </script>
+}

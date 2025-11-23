@@ -1,0 +1,7 @@
+﻿@model StoreManagement.Models.Category
+<h2>Sửa danh mục</h2>
+<form method="post">
+    <input type="hidden" asp-for="CategoryId" />
+    <div><label>Tên</label><input asp-for="CategoryName" /></div>
+    <div><button type="submit">Lưu</button> | <a href="/Categories">Hủy</a></div>
+</form>

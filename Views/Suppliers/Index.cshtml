@@ -1,0 +1,47 @@
+﻿@model IEnumerable<StoreManagement.Models.Supplier>
+    @{
+    ViewData["Title"] = "Nhà cung cấp";
+    }
+
+    <h2>Nhà cung cấp</h2>
+
+    <p>
+        <a class="btn" href="@Url.Action("Create","Suppliers")">Thêm nhà cung cấp</a>
+    </p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Tên</th>
+                <th>Liên hệ</th>
+                <th>Email</th>
+                <th>Địa chỉ</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+        {
+            <tr><td colspan="6">Không có nhà cung cấp.</td></tr>
+        }
+        else
+        {
+            foreach (var s in Model)
+            {
+            <tr>
+                <td>@s.SupplierId</td>
+                <td>@s.Name</td>
+                <td>@s.Phone</td>
+                <td>@s.Email</td>
+                <td>@Html.Raw((s.Address ?? "").Replace("\n","<br/>"))</td>
+                <td>
+                    <a href="@Url.Action("Details","Suppliers", new { id = s.SupplierId })">Chi tiết</a> |
+                    <a href="@Url.Action("Edit","Suppliers", new { id = s.SupplierId })">Sửa</a> |
+                    <a href="@Url.Action("Delete","Suppliers", new { id = s.SupplierId })">Xóa</a>
+                </td>
+            </tr>
+            }
+        }
+        </tbody>
+    </table>

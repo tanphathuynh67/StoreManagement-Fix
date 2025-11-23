@@ -1,0 +1,258 @@
+﻿@using System.Globalization
+@model IEnumerable<StoreManagement.Models.Promotion>
+@{
+    ViewData["Title"] = "Khuyến mãi";
+
+    int currentPage = ViewBag.CurrentPage != null ? (int)ViewBag.CurrentPage : 1;
+    int totalPages = ViewBag.TotalPages != null ? (int)ViewBag.TotalPages : 1;
+    int pageSize = ViewBag.PageSize != null ? (int)ViewBag.PageSize : 5;
+    string inputSearch = ViewBag.InputSearch ?? "";
+}
+
+<div class="container-fluid mt-3" style="user-select: none;">
+    <h2>Khuyến mãi</h2>
+
+    <form id="filterSearch" method="get" autocomplete="off" class="row w-100 g-4 align-items-end mb-3">
+        <div class="col-md-4">
+            <label for="inputSearch" class="form-label">Tìm kiếm</label>
+            <input type="text" class="form-control" id="inputSearch" name="inputSearch" value="@ViewBag.InputSearch"
+                placeholder="Mã khuyến mãi...">
+        </div>
+
+        <div class="col-auto">
+            <label for="startDate" class="form-label">Từ ngày</label>
+            <input type="date" class="form-control" id="startDate" name="startDate" value="@ViewBag.StartDate">
+            @* <span asp-validation-for="StartDate" class="text-danger small"></span> *@
+        </div>
+
+        <div class="col-auto">
+            <label for="endDate" class="form-label">Đến ngày</label>
+            <input type="date" class="form-control" id="endDate" name="endDate" value="@ViewBag.EndDate">
+            @* <span asp-validation-for="EndDate" class="text-danger small"></span> *@
+        </div>
+
+        <div class="col-auto">
+            <label for="pageSizeSelect" class="form-label">Số dòng / trang</label>
+            <select id="pageSizeSelect" name="pageSize" class="form-select">
+                <option value="5" selected="@(pageSize == 5)">5</option>
+                <option value="10" selected="@(pageSize == 10 ? "selected" : null)">10</option>
+                <option value="25" selected="@(pageSize == 25 ? "selected" : null)">25</option>
+                <option value="50" selected="@(pageSize == 50 ? "selected" : null)">50</option>
+            </select>
+        </div>
+
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Lọc</button>
+            <button id="resetBtn" type="button" class="btn btn-outline-secondary">Đặt lại</button>
+        </div>
+    </form>
+
+    <p>
+        <a class="btn btn-primary" href="@Url.Action("Create", "Promotions")">Tạo mã khuyến mãi</a>
+    </p>
+
+    <div class="table-responsive">
+        <table id="promotionsTable" class="table table-striped align-middle table-hover select-none">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Loại giảm giá</th>
+                    <th>Giá trị</th>
+                    <th>Thời gian áp dụng</th>
+                    <th>Trạng thái</th>
+                    <th class="text-center">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    if (!string.IsNullOrEmpty(ViewBag.InputSearch)
+                    || ViewBag.StartDate != null
+                    || ViewBag.EndDate != null)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Không có khuyến mãi phù hợp với bộ lọc.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Chưa có dữ liệu khuyến mãi.</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    foreach (var p in Model)
+                    {
+                        <tr>
+                            <td>@p.PromoCode</td>
+                            <td> @(p.DiscountType == "fixed"
+                                                        ? "Số tiền"
+                                                        : "Phần trăm (%)")
+                            </td>
+                            <td>
+                                @if (p.DiscountValue.HasValue)
+                                {
+                                    @(p.DiscountType == "fixed"
+                                                            ? @p.DiscountValue.Value.ToString("N0", new CultureInfo("vi-VN"))
+                                                            : $"{p.DiscountValue.Value:N0}%")
+                                }
+                            </td>
+                            <td>
+                                @(p.StartDate.ToString("dd/MM/yyyy"))
+                                -
+                                @(p.EndDate.ToString("dd/MM/yyyy"))
+
+                            </td>
+                            <td>
+                                @(p.Status == "active" ? "Đang hoạt động" : "Ngưng hoạt động")
+                            </td>
+                            <td class="text-center align-middle">
+                                <a class="btn btn-sm btn-outline-primary"
+                                    href="@Url.Action("Details", "Promotions", new { id = p.PromoId })">Chi tiết</a>
+                                <a class="btn btn-sm btn-outline-secondary"
+                                    href="@Url.Action("Edit", "Promotions", new { id = p.PromoId })">Sửa</a>
+                                <a class="btn btn-sm btn-outline-danger"
+                                    href="@Url.Action("Delete", "Promotions", new { id = p.PromoId })">Xóa</a>
+                            </td>
+                        </tr>
+                    }
+                }
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+
+            @* Nút Previous *@
+            @if (currentPage > 1)
+            {
+                <li class="page-item">
+                    <a class="page-link" aria-label="Previous"
+                        href="@Url.Action("Index", GetQueryWithPage(currentPage - 1))">&laquo; Prev</a>
+                </li>
+            }
+            else
+            {
+                <li class="page-item disabled">
+                    <span class="page-link" aria-disabled="true" tabindex="-1">&laquo; Prev</span>
+                </li>
+            }
+
+            @* Các trang *@
+            @for (int p = 1; p <= totalPages; p++)
+            {
+                // show first, last, and a window around current page
+                if (p == 1 || p == totalPages || (p >= currentPage - 2 && p <= currentPage + 2))
+                {
+                    if (p == currentPage)
+                    {
+                        <li class="page-item active" aria-current="page">
+                            <span class="page-link">@p</span>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", GetQueryWithPage(p))">@p</a>
+                        </li>
+                    }
+                }
+                else if (p == 2 && currentPage > 4)
+                {
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                }
+                else if (p == totalPages - 1 && currentPage < totalPages - 3)
+                {
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                }
+            }
+            @* Nút Next *@
+            @if (currentPage < totalPages)
+            {
+                <li class="page-item">
+                    <a class="page-link" aria-label="Next" href="@Url.Action("Index", GetQueryWithPage(currentPage + 1))">
+                        Next &raquo;
+                    </a>
+                </li>
+            }
+            else
+            {
+                <li class="page-item disabled">
+                    <span class="page-link" aria-disabled="true" tabindex="-1">Next &raquo;</span>
+                </li>
+            }
+        </ul>
+    </nav>
+</div>
+
+@* function debounce(fn, delay) {
+            let t;
+            return function () {
+                clearTimeout(t);
+                const args = arguments;
+                t = setTimeout(function () { fn.apply(null, args); }, delay);
+            };
+        } *@
+@section Scripts {
+    <script>
+        const debounce = (fn, delay) => {
+            let t;
+            return (...args) => {
+                clearTimeout(t);
+                t = setTimeout(() => fn(...args), delay);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputSearch = document.getElementById('inputSearch');
+            const form = document.getElementById('filterSearch');
+
+            // Validate date 
+            form.addEventListener('submit', (e) => {
+                const start = document.getElementById('startDate').value;
+                const end = document.getElementById('endDate').value;
+                if (start && end && start > end) {
+                    e.preventDefault();
+                    alert('❌ "Từ ngày" không được lớn hơn "Đến ngày"!');
+                }
+            })
+
+            if (inputSearch) {
+                inputSearch.addEventListener('input', debounce(() => {
+                    form.submit();
+                }, 500));
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            ['inputSearch', 'startDate', 'endDate'].forEach(id => {
+                const elById = document.getElementById(id);
+                if (elById) elById.value = '';
+            });
+            const ps = document.getElementById('pageSizeSelect');
+            if (ps) ps.value = '5';
+            form.submit();
+        });
+    </script>
+}
+
+@functions {
+    private object GetQueryWithPage(int page)
+    {
+        var dict = new Dictionary<string, object>();
+        var inputSearch = ViewBag.InputSearch as string;
+        var startDate = ViewBag.StartDate as DateTime?;
+        var endDate = ViewBag.EndDate as DateTime?;
+        var pageSize = ViewBag.PageSize != null ? (int)ViewBag.PageSize : 5;
+
+        if (!string.IsNullOrWhiteSpace(inputSearch)) dict["inputSearch"] = inputSearch;
+        if (startDate.HasValue) dict["startDate"] = ((DateTime)startDate).ToString("yyyy-MM-dd");
+        if (endDate.HasValue) dict["endDate"] = ((DateTime)endDate).ToString("yyyy-MM-dd");
+        dict["page"] = page;
+        dict["pageSize"] = pageSize;
+        return dict;
+    }
+}

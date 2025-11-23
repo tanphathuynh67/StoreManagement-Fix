@@ -1,0 +1,16 @@
+﻿@model StoreManagement.Models.Payment
+@{
+    ViewData["Title"] = "Chi tiết thanh toán";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<p><strong>Mã thanh toán:</strong> @Model.PaymentId</p>
+<p><strong>Đơn hàng:</strong>
+    <a href="@Url.Action("Details","Orders", new { id = Model.OrderId })">#@Model.OrderId</a>
+</p>
+<p><strong>Số tiền:</strong> @Model.Amount.ToString("N0") đ</p>
+<p><strong>Phương thức:</strong> @Model.PaymentMethod</p>
+<p><strong>Ngày:</strong> @Model.PaymentDate?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</p>
+
+<p><a href="@Url.Action("Index")">Quay lại danh sách</a></p>

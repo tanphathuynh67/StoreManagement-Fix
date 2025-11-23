@@ -1,0 +1,87 @@
+﻿@model StoreManagement.Models.Order
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+    Layout = "_Layout";
+}
+
+<h2>Chi tiết đơn hàng #@Model.OrderId</h2>
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">Mã đơn</dt>
+        <dd class="col-sm-9">@Model.OrderId</dd>
+
+        <dt class="col-sm-3">Ngày đặt</dt>
+        <dd class="col-sm-9">
+            @(
+                Model.OrderDate == null
+                ? "-"
+                : String.Format("{0:yyyy-MM-dd HH:mm}", Model.OrderDate)
+            )
+        </dd>
+
+        <dt class="col-sm-3">Khách hàng</dt>
+        <dd class="col-sm-9">
+            @(Model.Customer != null ? Model.Customer.Name : "Khách lẻ")
+        </dd>
+
+        <dt class="col-sm-3">Trạng thái</dt>
+        <dd class="col-sm-9">@Model.Status</dd>
+
+        <dt class="col-sm-3">Tổng tiền</dt>
+        <dd class="col-sm-9">
+            @(
+                // định dạng tiền; nếu muốn hiển thị theo culture khác thay đổi format
+                String.Format("{0:N0}", Model.TotalAmount)
+            ) ₫
+        </dd>
+
+        <dt class="col-sm-3">Giảm</dt>
+        <dd class="col-sm-9">
+            @String.Format("{0:N0}", Model.DiscountAmount) ₫
+        </dd>
+
+        <dt class="col-sm-3">Thanh toán</dt>
+        <dd class="col-sm-9">
+            @(Model.Payment != null ? String.Format("{0:N0} ₫ - {1}", Model.Payment.Amount, Model.Payment.PaymentMethod) : "-")
+        </dd>
+    </dl>
+</div>
+
+<h3>Sản phẩm</h3>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Sản phẩm</th>
+            <th>Giá</th>
+            <th>Số lượng</th>
+            <th>Tạm tính</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Items != null && Model.Items.Any())
+        {
+            foreach (var it in Model.Items)
+            {
+                <tr>
+                    <td>@(it.Product != null ? it.Product.ProductName : $"ProductId: {it.ProductId}")</td>
+                    <td>@String.Format("{0:N0}", it.Price) ₫</td>
+                    <td>@it.Quantity</td>
+                    <td>@String.Format("{0:N0}", it.Subtotal) ₫</td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="4">Không có sản phẩm nào.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<p>
+    <a asp-action="Index" asp-controller="Orders" class="btn btn-secondary">Quay lại</a>
+    <a asp-action="Edit" asp-route-id="@Model.OrderId" class="btn btn-primary">Sửa</a>
+</p>

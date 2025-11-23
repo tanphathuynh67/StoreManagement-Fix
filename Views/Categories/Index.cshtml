@@ -1,0 +1,11 @@
+﻿@model IEnumerable<StoreManagement.Models.Category>
+    <h2>Danh mục</h2>
+    <a class="btn" href="/Categories/Create">Thêm</a>
+    <table class="table">
+        <thead><tr><th>#</th><th>Tên</th><th></th></tr></thead>
+        <tbody>
+            @foreach(var c in Model){
+            <tr><td>@c.CategoryId</td><td>@c.CategoryName</td><td><a href="/Categories/Edit/@c.CategoryId">Sửa</a> | <a href="/Categories/Delete/@c.CategoryId">Xóa</a></td></tr>
+}
+        </tbody>
+    </table>

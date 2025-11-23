@@ -1,0 +1,17 @@
+﻿@model StoreManagement.Models.Order
+@{
+    ViewData["Title"] = "Xóa đơn hàng";
+}
+
+<h2>Xóa đơn hàng</h2>
+
+<p>Bạn có chắc chắn muốn xóa đơn hàng #@Model.OrderId?</p>
+<p>Khách hàng: @Model.Customer?.Name ?? "Khách lẻ"</p>
+<p>Ngày: @Model.OrderDate?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</p>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="OrderId" />
+    <button type="submit">Xóa</button>
+    <a href="@Url.Action("Index")">Hủy</a>
+    @Html.AntiForgeryToken()
+</form>

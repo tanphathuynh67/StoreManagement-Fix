@@ -1,0 +1,44 @@
+﻿@model IEnumerable<StoreManagement.Models.Order>
+    @{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    }
+
+    <h2>@ViewData["Title"]</h2>
+
+    <p><a class="btn" href="@Url.Action("Create")">+ Tạo đơn hàng mới</a></p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Ngày tạo</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+        {
+            <tr><td colspan="6">Chưa có đơn hàng nào.</td></tr>
+        }
+        else
+        {
+            foreach (var o in Model)
+            {
+            <tr>
+                <td>@o.OrderId</td>
+                <td>@o.Customer?.Name ?? "Khách lẻ"</td>
+                <td>@o.OrderDate?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@o.TotalAmount?.ToString("N0")</td>
+                <td>@o.Status</td>
+                <td>
+                    <a href="@Url.Action("Details", new { id = o.OrderId })">Chi tiết</a> |
+                    <a href="@Url.Action("Delete", new { id = o.OrderId })">Xóa</a>
+                </td>
+            </tr>
+            }
+        }
+        </tbody>
+    </table>

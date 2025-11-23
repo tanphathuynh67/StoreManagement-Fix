@@ -1,0 +1,41 @@
+﻿@model StoreManagement.Models.Product
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm";
+}
+
+<h2>Chi tiết sản phẩm</h2>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Mã sản phẩm</dt>
+    <dd class="col-sm-9">@Model.ProductId</dd>
+
+    <dt class="col-sm-3">Tên sản phẩm</dt>
+    <dd class="col-sm-9">@Model.ProductName</dd>
+
+    <dt class="col-sm-3">Danh mục</dt>
+    <dd class="col-sm-9">@Model.Category?.CategoryName</dd>
+
+    <dt class="col-sm-3">Nhà cung cấp</dt>
+    <dd class="col-sm-9">@Model.Supplier?.Name</dd>
+
+    <dt class="col-sm-3">Giá bán</dt>
+    <dd class="col-sm-9">@String.Format("{0:N0}", Model.Price) ₫</dd>
+
+    <dt class="col-sm-3">Đơn vị tính</dt>
+    <dd class="col-sm-9">@Model.Unit</dd>
+
+    <dt class="col-sm-3">Barcode</dt>
+    <dd class="col-sm-9">@Model.Barcode</dd>
+
+    <dt class="col-sm-3">Tồn kho</dt>
+    <dd class="col-sm-9">@Model.Inventory?.Quantity</dd>
+
+    <dt class="col-sm-3">Ngày tạo</dt>
+    <dd class="col-sm-9">@Model.CreatedAt?.ToString("dd/MM/yyyy HH:mm")</dd>
+</dl>
+
+<div class="d-flex justify-content-between">
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+    <a asp-action="Edit" asp-route-id="@Model.ProductId" class="btn btn-warning">Sửa</a>
+</div>

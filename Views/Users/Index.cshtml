@@ -1,0 +1,43 @@
+﻿@model IEnumerable<StoreManagement.Models.User>
+    @{
+    ViewData["Title"] = "Nhân viên";
+    }
+
+    @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("admin"))
+{
+    <h2>Nhân viên</h2>
+    <a href="/Users/Create" class="btn btn-primary mb-2">Thêm nhân viên</a>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Tên đăng nhập</th>
+                <th>Họ tên</th>
+                <th>Quyền</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+            <tr>
+                <td>@u.UserId</td>
+                <td>@u.Username</td>
+                <td>@u.FullName</td>
+                <td>@u.Role</td>
+                <td>
+                    <a href="/Users/Edit/@u.UserId" class="btn btn-sm btn-warning">Sửa</a>
+                    <a href="/Users/Delete/@u.UserId" class="btn btn-sm btn-danger">Xóa</a>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-danger mt-3">
+        🚫 Bạn không có quyền truy cập trang này.
+    </div>
+}

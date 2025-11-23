@@ -1,0 +1,50 @@
+﻿@model StoreManagement.Models.Inventory
+@{
+    ViewData["Title"] = "Cập nhật số lượng tồn kho";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-light text-center py-3 px-4">
+            <h4 class="mb-0">@ViewData["Title"] #@Model.InventoryId</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Edit" method="post" class="needs-validation" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="InventoryId" />
+
+                <div class="mb-3 row">
+                    <label class="col-sm-3 col-form-label fw-semibold">Sản phẩm</label>
+                    <div class="col-sm-9">
+                        <input type="text" class="form-control" value="@Model.Product?.ProductName" disabled />
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label class="col-sm-3 col-form-label fw-semibold">Số lượng hiện có</label>
+                    <div class="col-sm-9">
+                        <input type="text" class="form-control" value="@Model.Quantity" disabled />
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label asp-for="Quantity" class="col-sm-3 col-form-label fw-semibold">Số lượng mới</label>
+                    <div class="col-sm-9">
+                        <input asp-for="Quantity" type="number" class="form-control" min="0" />
+                        <span asp-validation-for="Quantity" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

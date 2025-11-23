@@ -1,0 +1,28 @@
+﻿@model StoreManagement.Models.Product
+@{
+    ViewData["Title"] = "Xóa sản phẩm";
+}
+
+<h2>Xóa sản phẩm</h2>
+<hr />
+
+<div class="alert alert-danger">
+    Bạn có chắc chắn muốn xóa sản phẩm <strong>@Model.ProductName</strong> không?<br />
+    Thao tác này sẽ xóa vĩnh viễn khỏi hệ thống.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Danh mục</dt>
+    <dd class="col-sm-9">@Model.Category?.CategoryName</dd>
+
+    <dt class="col-sm-3">Giá</dt>
+    <dd class="col-sm-9">@String.Format("{0:N0}", Model.Price) ₫</dd>
+</dl>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="ProductId" />
+    <div class="d-flex justify-content-between">
+        <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+        <button type="submit" class="btn btn-danger">Xóa</button>
+    </div>
+</form>

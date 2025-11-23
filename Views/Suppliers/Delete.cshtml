@@ -1,0 +1,19 @@
+﻿@model StoreManagement.Models.Supplier
+@{
+    ViewData["Title"] = "Xóa nhà cung cấp";
+}
+
+<h2>Xóa nhà cung cấp</h2>
+
+<div>
+    <p>Bạn chắc chắn muốn xóa nhà cung cấp này?</p>
+    <p><strong>@Model.Name</strong></p>
+    <p>@Model.Phone - @Model.Email</p>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="SupplierId" />
+    <button type="submit">Xóa</button>
+    <a href="@Url.Action("Index","Suppliers")">Hủy</a>
+    @Html.AntiForgeryToken()
+</form>

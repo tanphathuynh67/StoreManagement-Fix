@@ -1,0 +1,42 @@
+﻿@model IEnumerable<StoreManagement.Models.Payment>
+    @{
+    ViewData["Title"] = "Danh sách thanh toán";
+    }
+
+    <h2>@ViewData["Title"]</h2>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Mã đơn hàng</th>
+                <th>Số tiền</th>
+                <th>Phương thức</th>
+                <th>Ngày thanh toán</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+        {
+            <tr><td colspan="6">Chưa có giao dịch thanh toán nào.</td></tr>
+        }
+        else
+        {
+            foreach (var p in Model)
+            {
+            <tr>
+                <td>@p.PaymentId</td>
+                <td><a href="@Url.Action("Details", "Orders", new { id = p.OrderId })">#@p.OrderId</a></td>
+                <td>@p.Amount.ToString("N0")</td>
+                <td>@p.PaymentMethod</td>
+                <td>@p.PaymentDate?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                <td>
+                    <a href="@Url.Action("Details", new { id = p.PaymentId })">Chi tiết</a> |
+                    <a href="@Url.Action("Delete", new { id = p.PaymentId })">Xóa</a>
+                </td>
+            </tr>
+            }
+        }
+        </tbody>
+    </table>
